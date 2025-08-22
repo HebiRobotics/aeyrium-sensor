@@ -1,4 +1,4 @@
-package com.aeyrium.sensor
+package us.hebi.hebi_flutter_sensor
 
 import android.content.Context;
 import android.hardware.Sensor;
@@ -14,8 +14,8 @@ import io.flutter.plugin.common.EventChannel;
 import io.flutter.plugin.common.EventChannel.EventSink;
 import io.flutter.plugin.common.EventChannel.StreamHandler;
 
-/** AeyriumSensorPlugin */
-class AeyriumSensorPlugin: FlutterPlugin, StreamHandler, SensorEventListener {
+/** HebiFlutterSensorPlugin */
+class HebiFlutterSensorPlugin: FlutterPlugin, StreamHandler, SensorEventListener {
 
     private val mVec4Rotation = FloatArray(4)
     private val mMat4Rotation = FloatArray(16)
@@ -88,7 +88,7 @@ class AeyriumSensorPlugin: FlutterPlugin, StreamHandler, SensorEventListener {
     }
 
     companion object {
-        private const val SENSOR_CHANNEL_NAME = "plugins.aeyrium.com/sensor"
+        private const val SENSOR_CHANNEL_NAME = "plugins.hebi.us/sensor"
         private val SENSOR_DELAY_uS: Int = SensorManager.SENSOR_DELAY_UI
 
         private fun lowPassFilter(input: FloatArray, prev: FloatArray, alpha: Float) {

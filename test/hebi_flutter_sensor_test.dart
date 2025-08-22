@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'package:aeyrium_sensor/aeyrium_sensor.dart';
+import 'package:hebi_flutter_sensor/hebi_flutter_sensor.dart';
 import 'package:flutter/services.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('${AeyriumSensor.sensorEvents} are streamed', () async {
+  test('${HEBIFlutterSensor.sensorEvents} are streamed', () async {
     const String channelName = 'plugins.aeyrium.com/sensor';
     const List<double> sensorData = <double>[1.0, 2.0];
 
@@ -30,7 +30,7 @@ void main() {
       }
     });
 
-    final SensorEvent event = await AeyriumSensor.sensorEvents.first;
+    final SensorEvent event = await HEBIFlutterSensor.sensorEvents.first;
     expect(event.x, 1.0);
     expect(event.y, 2.0);
 

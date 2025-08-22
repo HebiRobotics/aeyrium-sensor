@@ -4,8 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 
-const EventChannel _sensorEventChannel =
-    EventChannel('plugins.aeyrium.com/sensor');
+const EventChannel _sensorEventChannel = EventChannel('plugins.hebi.us/sensor');
 
 class SensorEvent {
   final double x;
@@ -19,10 +18,10 @@ class SensorEvent {
   String toString() => '[SensorEvent: (x: $x, y: $y, z: $z, w: $w)]';
 }
 
-class AeyriumSensor {
+class HEBIFlutterSensor {
   static late Stream<SensorEvent> _sensorEvents;
 
-  AeyriumSensor._();
+  HEBIFlutterSensor._();
 
   /// A broadcast stream of events from the device rotation sensor.
   static Stream<SensorEvent> get sensorEvents {

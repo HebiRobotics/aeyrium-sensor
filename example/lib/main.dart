@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:aeyrium_sensor/aeyrium_sensor.dart';
+import 'package:hebi_flutter_sensor/hebi_flutter_sensor.dart';
 
 void main() => runApp(const MyApp());
 
@@ -19,7 +19,7 @@ class MyAppState extends State<MyApp> {
 
   @override
   void initState() {
-    _streamSubscriptions = AeyriumSensor.sensorEvents.listen((event) {
+    _streamSubscriptions = HEBIFlutterSensor.sensorEvents.listen((event) {
       setState(() {
         _data = "Pitch ${event.x} , Roll ${event.y}";
       });

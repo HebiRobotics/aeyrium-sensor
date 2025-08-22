@@ -1,4 +1,4 @@
-package com.aeyrium.sensor.aeyrium_sensor_example
+package us.hebi.aeyrium_sensor_example
 
 import io.flutter.embedding.android.FlutterActivity
 

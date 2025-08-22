@@ -1,7 +1,7 @@
-name: aeyrium_sensor
-description: A Flutter sensor plugin which provide easy access to the Pitch and Roll on Android and iOS devices. 
+name: hebi_flutter_sensor
+description: A Flutter sensor plugin which provide easy access to the Pitch, Roll, and AR Pose on Android and iOS devices. 
 version: 1.0.4
-homepage: https://github.com/c4glenn/aeyrium-sensor/
+homepage: https://github.com/HebiRobotics/hebi-flutter-sensor/
 publish_to: none
 
 environment:
@@ -21,7 +21,7 @@ dev_dependencies:
   # activated in the `analysis_options.yaml` file located at the root of your
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
-  flutter_lints: ^4.0.0
+  flutter_lints: ^6.0.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://www.dartlang.org/tools/pub/pubspec
@@ -29,5 +29,5 @@ dev_dependencies:
 # The following section is specific to Flutter.
 flutter:
   plugin:
-    androidPackage: com.aeyrium.sensor
-    pluginClass: AeyriumSensorPlugin
+    androidPackage: us.hebi.hebi_flutter_sensor
+    pluginClass: HebiFlutterSensorPlugin
