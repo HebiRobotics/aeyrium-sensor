@@ -3,3 +3,9 @@
 example/.flutter-plugins-dependencies
 example/ios/Flutter/*
 .idea
+
+# macOS / editor
+.DS_Store
+.vscode/
+build/
+pubspec.lock
