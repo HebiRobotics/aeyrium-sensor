@@ -1,3 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
   package="us.hebi.hebi_flutter_sensor">
+
+  <!-- AR pose (ARCore) needs the camera. -->
+  <uses-permission android:name="android.permission.CAMERA" />
+
+  <!-- AR is optional: the app installs on devices without ARCore and reports
+       no AR pose there. -->
+  <uses-feature android:name="android.hardware.camera.ar" android:required="false" />
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+  <application>
+    <meta-data android:name="com.google.ar.core" android:value="optional" />
+  </application>
 </manifest>

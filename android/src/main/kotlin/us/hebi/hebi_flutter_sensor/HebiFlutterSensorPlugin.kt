@@ -8,14 +8,28 @@ import android.hardware.SensorManager;
 import android.view.Surface;
 import android.view.WindowManager;
 
+import android.os.Handler;
+import android.os.Looper;
+
 import io.flutter.embedding.engine.plugins.FlutterPlugin
+import io.flutter.embedding.engine.plugins.activity.ActivityAware
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.BinaryMessenger;
 import io.flutter.plugin.common.EventChannel;
 import io.flutter.plugin.common.EventChannel.EventSink;
 import io.flutter.plugin.common.EventChannel.StreamHandler;
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
 
-/** HebiFlutterSensorPlugin */
-class HebiFlutterSensorPlugin: FlutterPlugin, StreamHandler, SensorEventListener {
+/** Device orientation (rotation vector sensor) and AR camera pose (ARCore). */
+class HebiFlutterSensorPlugin: FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandler,
+    StreamHandler, SensorEventListener {
+
+    private var mContext: Context? = null
+    private var mArTracker: ArPoseTracker? = null
+    private var mArMethodChannel: MethodChannel? = null
+    private var mArPoseChannel: EventChannel? = null
+    private var mActivityBinding: ActivityPluginBinding? = null
 
     private val mVec4Rotation = FloatArray(4)
     private val mMat4Rotation = FloatArray(16)
@@ -40,11 +54,76 @@ class HebiFlutterSensorPlugin: FlutterPlugin, StreamHandler, SensorEventListener
     }
 
     override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
-        setup(flutterPluginBinding.getApplicationContext(), flutterPluginBinding.getBinaryMessenger())
+        val context = flutterPluginBinding.getApplicationContext()
+        val messenger = flutterPluginBinding.getBinaryMessenger()
+        mContext = context
+        setup(context, messenger)
+
+        val tracker = ArPoseTracker(context)
+        mArTracker = tracker
+        mArPoseChannel = EventChannel(messenger, AR_POSE_CHANNEL_NAME).also {
+            it.setStreamHandler(tracker)
+        }
+        mArMethodChannel = MethodChannel(messenger, AR_METHOD_CHANNEL_NAME).also {
+            it.setMethodCallHandler(this)
+        }
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-        // TODO: your plugin is no longer attached to a Flutter experience.
+        mSensorManager?.unregisterListener(this, mSensor)
+        mEventSink = null
+        mArPoseChannel?.setStreamHandler(null)
+        mArMethodChannel?.setMethodCallHandler(null)
+        mArTracker?.dispose()
+        mArTracker = null
+        mContext = null
+    }
+
+    // ---- ActivityAware: the AR tracker needs the activity for permission
+    // prompts, ARCore installs and pause/resume. ----
+
+    override fun onAttachedToActivity(binding: ActivityPluginBinding) {
+        mActivityBinding = binding
+        mArTracker?.let { tracker ->
+            binding.addRequestPermissionsResultListener(tracker)
+            tracker.attachActivity(binding.activity)
+        }
+    }
+
+    override fun onDetachedFromActivityForConfigChanges() = onDetachedFromActivity()
+
+    override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) =
+        onAttachedToActivity(binding)
+
+    override fun onDetachedFromActivity() {
+        mArTracker?.let { tracker ->
+            mActivityBinding?.removeRequestPermissionsResultListener(tracker)
+            tracker.detachActivity()
+        }
+        mActivityBinding = null
+    }
+
+    // ---- MethodChannel ----
+
+    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "getPlatformVersion" -> result.success("Android " + android.os.Build.VERSION.RELEASE)
+            "isArSupported" -> {
+                val context = mContext
+                if (context == null) {
+                    result.success(false)
+                    return
+                }
+                try {
+                    ArPoseTracker.checkSupported(context, Handler(Looper.getMainLooper())) {
+                        result.success(it)
+                    }
+                } catch (e: Exception) {
+                    result.success(false)
+                }
+            }
+            else -> result.notImplemented()
+        }
     }
 
     override fun onListen(arguments: Any?, events: EventSink?) {
@@ -89,6 +168,8 @@ class HebiFlutterSensorPlugin: FlutterPlugin, StreamHandler, SensorEventListener
 
     companion object {
         private const val SENSOR_CHANNEL_NAME = "plugins.hebi.us/sensor"
+        private const val AR_POSE_CHANNEL_NAME = "plugins.hebi.us/ar_pose"
+        private const val AR_METHOD_CHANNEL_NAME = "plugins.hebi.us/ar"
         private val SENSOR_DELAY_uS: Int = SensorManager.SENSOR_DELAY_UI
 
         private fun lowPassFilter(input: FloatArray, prev: FloatArray, alpha: Float) {

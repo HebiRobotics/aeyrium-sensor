@@ -3,21 +3,31 @@ import Flutter
 import UIKit
 
 public class HebiFlutterSensorPlugin: NSObject, FlutterPlugin {
+  private let arPoseTracker = ArPoseTracker()
+
   public static func register(with registrar: FlutterPluginRegistrar) {
-    //let channel = FlutterMethodChannel(name: "hebi_flutter_sensor", binaryMessenger: registrar.messenger())
-    //let instance = HebiFlutterSensorPlugin()
-    //registrar.addMethodCallDelegate(instance, channel: channel)
+    let instance = HebiFlutterSensorPlugin()
 
     let sensorStreamHandler = FLTSensorStreamHandler()
     let sensorChannel = FlutterEventChannel(
       name: "plugins.hebi.us/sensor", binaryMessenger: registrar.messenger())
     sensorChannel.setStreamHandler(sensorStreamHandler)
+
+    let arPoseChannel = FlutterEventChannel(
+      name: "plugins.hebi.us/ar_pose", binaryMessenger: registrar.messenger())
+    arPoseChannel.setStreamHandler(instance.arPoseTracker)
+
+    let arChannel = FlutterMethodChannel(
+      name: "plugins.hebi.us/ar", binaryMessenger: registrar.messenger())
+    registrar.addMethodCallDelegate(instance, channel: arChannel)
   }
 
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
     case "getPlatformVersion":
       result("iOS " + UIDevice.current.systemVersion)
+    case "isArSupported":
+      result(ArPoseTracker.isSupported)
     default:
       result(FlutterMethodNotImplemented)
     }

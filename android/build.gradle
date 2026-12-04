@@ -37,10 +37,16 @@ android {
     }
 
     defaultConfig {
-        minSdk = 21
+        // ARCore's SDK needs 24.
+        minSdk = 24
     }
 
     dependencies {
+        // AR pose. Only the SDK is bundled; the ARCore runtime ("Google Play
+        // Services for AR") is a separate app, installed on demand.
+        implementation("com.google.ar:core:1.48.0")
+        implementation("androidx.lifecycle:lifecycle-common:2.8.7")
+
         testImplementation("org.jetbrains.kotlin:kotlin-test")
         testImplementation("org.mockito:mockito-core:5.0.0")
     }
