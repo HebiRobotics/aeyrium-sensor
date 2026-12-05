@@ -15,6 +15,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
 import android.util.Log
+import android.view.Surface
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
@@ -215,6 +216,13 @@ class ArPoseTracker(private val context: Context) :
                     depthMode = Config.DepthMode.DISABLED
                     instantPlacementMode = Config.InstantPlacementMode.DISABLED
                 })
+                // With no view, nothing sets the display geometry, and ARCore
+                // logs a warning on every frame until it's set. The reported
+                // pose (camera.pose) doesn't depend on it; only the display-
+                // oriented pose and projections do, which aren't used.
+                val metrics = context.resources.displayMetrics
+                newSession.setDisplayGeometry(
+                    Surface.ROTATION_0, metrics.widthPixels, metrics.heightPixels)
                 this.session = newSession
             }
             session.resume()
